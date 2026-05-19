@@ -2,18 +2,27 @@ package handlers
 
 import (
 	"api_proj/internal/models"
-	"api_proj/internal/service"
+	"context"
 	"encoding/json"
 	"net/http"
 	"strconv"
 	"strings"
 )
 
-type NoteHandler struct {
-	srv *service.NoteService
+type NoteService interface {
+    GetAllSrv(ctx context.Context) ([]models.BodyNote, error)
+    GetByIdSrv(ctx context.Context, id int) ([]models.BodyNote, error)
+    AddSrv(ctx context.Context, note models.BodyNote) (error)
+    DelByIdSrv(ctx context.Context, id int) (error)
+    DelAllSrv(ctx context.Context) (error)
+    UpdateSrv(ctx context.Context, note models.UpdateRequest, id int) (error)
 }
 
-func NewNoteHandler(srv *service.NoteService) *NoteHandler{
+type NoteHandler struct {
+	srv NoteService
+}
+
+func NewNoteHandler(srv NoteService) *NoteHandler{
 	return &NoteHandler{srv: srv}
 }
 
@@ -40,6 +49,10 @@ func (h *NoteHandler) GetById(w http.ResponseWriter, r *http.Request) {
 
 	notes, err := h.srv.GetByIdSrv(r.Context(), id)
 	if err != nil {
+		if err.Error() == "index out of range" {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -96,7 +109,7 @@ func (h *NoteHandler) DelById(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	} else if err != nil{
-		http.Error(w, "failed to delete", http.StatusInternalServerError)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 

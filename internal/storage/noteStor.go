@@ -3,7 +3,6 @@ package storage
 import (
 	"api_proj/internal/models"
 	"os"
-	"strconv"
 	"strings"
 )
 
@@ -46,10 +45,6 @@ func Edit(arr []models.BodyNote, text string, id int) []models.BodyNote {
 
 	arr[id].Content = text
 	return arr
-}
-
-func Add(arr []models.BodyNote, text string) []models.BodyNote {
-	return append(arr, models.BodyNote{ID: strconv.Itoa(len(arr)+1), Content: text})
 }
 
 func Del(id int, arr []models.BodyNote) []models.BodyNote {

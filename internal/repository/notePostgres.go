@@ -5,7 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"log"
+	"log/slog"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -24,7 +24,7 @@ func NewPostgresStore(dsn string) (*PostgresStore, error) {
 		return nil, err
 	}
 
-	log.Println("connected to PostgreSQL")
+	slog.Info("connected to PostgreSQL")
 	return &PostgresStore{db: db}, nil
 }
 
@@ -142,7 +142,13 @@ func (ps *PostgresStore) Update(ctx context.Context, text string, id int) error 
 	}
 
 	res, err := ps.db.ExecContext(ctx, "UPDATE notes SET content = $1 WHERE id = $2", text, id)
+	
+	if err != nil {
+		return err
+	}
+
 	rowsAff, err := res.RowsAffected()
+
 	if err != nil {
 		return err
 	} else if rowsAff == 0 {

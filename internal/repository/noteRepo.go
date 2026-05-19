@@ -61,10 +61,6 @@ func (fl *FileStore) GetById(ctx context.Context, id int) (models.BodyNote, erro
 	if error != nil {
 		return models.BodyNote{}, error
 	}
-	
-	if id <= 0 || id > len(arr) {
-		return models.BodyNote{}, fmt.Errorf("index out of range")
-	}
 
 	targetID := strconv.Itoa(id)
 
@@ -92,8 +88,16 @@ func (fl *FileStore) Create(ctx context.Context, text string) (error) {
 	if error != nil {
 		return error
 	}
-	
-	arr = storage.Add(arr, text)
+
+	maxID := 0
+	for _, n := range arr {
+		id, _ := strconv.Atoi(n.ID)
+		if id > maxID {
+			maxID = id
+		}
+	}
+	newNote := models.BodyNote{ID: strconv.Itoa(maxID + 1), Content: text}
+	arr = append(arr, newNote)
 
 	error = storage.Save(fl.Path, arr)
 	if error != nil {
