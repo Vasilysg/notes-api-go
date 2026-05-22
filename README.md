@@ -2,7 +2,7 @@
 
 A REST API for managing notes, built in Go using a clean architecture approach.
 
-Project architecture: handler → service → repository.
+Architecture: Handler → Service → Repository (Clean Architecture approach).
 
 By default, the application uses file-based storage. PostgreSQL support is available via configuration.
 
@@ -96,6 +96,59 @@ If `DB_DSN` is not set, the application falls back to file storage.
 
 ---
 
+## Run with Docker Compose
+
+You can run the application together with PostgreSQL using Docker Compose.
+
+### Prerequisites
+
+- Docker installed
+- Docker Compose installed
+- `.env` file in the project root
+
+Example `.env`:
+
+```env
+POSTGRES_PASSWORD=mysecretpassword
+POSTGRES_DB=notes_db
+```
+
+### Steps
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Vasilysg/notes-api-go.git
+cd notes-api-go
+```
+
+Create a `.env` file (if it does not exist):
+
+```bash
+echo "POSTGRES_PASSWORD=mysecretpassword" > .env
+echo "POSTGRES_DB=notes_db" >> .env
+```
+
+Build and run containers:
+
+```bash
+docker-compose up --build
+```
+
+The API will be available at:
+
+```text
+http://localhost:8080
+```
+
+To stop the application:
+
+```bash
+docker-compose down
+```
+
+---
+
 ## API
 
 Base URL:
@@ -150,17 +203,19 @@ curl -X DELETE http://localhost:8080/notes
 
 ## Project Structure
 
+## Project Structure
+
 ```text
 cmd/
 └── api/                 # application entry point
 
 internal/
 ├── handlers/            # HTTP layer
-└── middleware/          # logging, recovery
-└── models/              # data structures
-└── repository/          # data access layer
+├── middleware/          # logging, recovery
+├── models/              # data structures
+├── repository/          # data access layer
 ├── service/             # business logic
-└── storage/             # low-lever file operations
+└── storage/             # low-level file operations
 ```
 
 ---
